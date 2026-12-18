@@ -24,23 +24,49 @@ export PATH="$HOME/.local/bin:$PATH"
 
 echo "==> 3/5 ffmpeg"
 has_ass() { "$1" -hide_banner -filters 2>/dev/null | grep -q " ass "; }
-FF="$(command -v ffmpeg || true)"
-if [ -n "$FF" ] && has_ass "$FF"; then
+FF=""
+if [ -x "$DATA/bin/ffmpeg" ] && [ -x "$DATA/bin/ffprobe" ] && has_ass "$DATA/bin/ffmpeg"; then
+  FF="$DATA/bin/ffmpeg"
+elif command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1 && has_ass "$(command -v ffmpeg)"; then
+  FF="$(command -v ffmpeg)"
+fi
+if [ -n "$FF" ]; then
   echo "    using $FF"
 else
   TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
   if [ "$OS" = "Darwin" ]; then
-    if command -v brew >/dev/null 2>&1; then brew install ffmpeg >/dev/null
+    if command -v brew >/dev/null 2>&1 && brew install ffmpeg >/dev/null; then
+      echo "    installed ffmpeg via Homebrew"
     else
-      for b in ffmpeg ffprobe; do curl -fsSL "https://evermeet.cx/ffmpeg/getrelease/$b/zip" -o "$TMP/$b.zip"; unzip -oq "$TMP/$b.zip" -d "$DATA/bin"; done
-      xattr -dr com.apple.quarantine "$DATA/bin" 2>/dev/null || true
+      case "$ARCH" in
+        arm64|aarch64) MR_REL="macos/arm64/1795207104_9.1";;
+        *) MR_REL="macos/amd64/1795212433_9.1";;
+      esac
+      FF_OK=1
+      for b in ffmpeg ffprobe; do
+        if curl -fsSL "https://ffmpeg.martin-riedl.de/download/$MR_REL/$b.zip" -o "$TMP/$b.zip" \
+          && unzip -oq "$TMP/$b.zip" -d "$DATA/bin"; then
+          chmod +x "$DATA/bin/$b" 2>/dev/null || true
+        else
+          FF_OK=0
+          break
+        fi
+      done
+      if [ "$FF_OK" = "1" ] && [ -x "$DATA/bin/ffmpeg" ] && [ -x "$DATA/bin/ffprobe" ]; then
+        xattr -dr com.apple.quarantine "$DATA/bin" 2>/dev/null || true
+        echo "    installed ffmpeg 9.1 (static macOS $ARCH with libass)"
+      else
+        rm -f "$DATA/bin/ffmpeg" "$DATA/bin/ffprobe" 2>/dev/null || true
+        echo "    ! Could not download static macOS ffmpeg (network error)." >&2
+        echo "    ! Install Homebrew (https://brew.sh) and run: brew install ffmpeg" >&2
+      fi
     fi
   else
     case "$ARCH" in x86_64) A=amd64;; aarch64|arm64) A=arm64;; *) A=amd64;; esac
     curl -fsSL "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-$A-static.tar.xz" -o "$TMP/ff.tar.xz"
     tar -xf "$TMP/ff.tar.xz" -C "$TMP"; cp "$TMP"/ffmpeg-*-static/ffmpeg "$TMP"/ffmpeg-*-static/ffprobe "$DATA/bin/"
+    echo "    installed ffmpeg"
   fi
-  echo "    installed ffmpeg"
 fi
 
 echo "==> 4/5 speech model (one time, ~1.5 GB)"
