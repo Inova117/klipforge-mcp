@@ -12,6 +12,16 @@
 
 ---
 
+## Glama MCP Server Listing
+
+[![KlipForge MCP server](https://glama.ai/mcp/servers/Inova117/klipforge-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Inova117/klipforge-mcp)
+
+View KlipForge 2.0 on [Glama](https://glama.ai/mcp/servers/Inova117/klipforge-mcp) to:
+- browse all 32 local MCP tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
+
+---
+
 ## What Is In This Repository
 
 This repository contains the **MIT-licensed Python MCP server (`klipforge-mcp`)**, container build definition, and installer tooling for KlipForge 2.0:
