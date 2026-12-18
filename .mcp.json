@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "klipforge": {
+      "command": "klipforge",
+      "args": ["mcp"]
+    }
+  }
+}
