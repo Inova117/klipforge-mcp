@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "klipforge-mcp"
+version = "2.0.0"
+description = "Open-source MCP server & local runtime bridge for KlipForge 2.0 (32 local AI video editing & TikTok/IG slideshow tools)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "KlipForge", email = "hello@klipforge.dev" },
+]
+keywords = ["mcp", "model-context-protocol", "video-editing", "ffmpeg", "tiktok", "shorts", "reels", "klipforge"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Video",
+]
+dependencies = [
+  "mcp>=1.2.0,<2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "pytest-asyncio>=0.24.0",
+]
+
+[project.urls]
+Homepage = "https://klipforge.dev"
+Documentation = "https://klipforge.dev/mcp"
+Repository = "https://github.com/Inova117/klipforge-mcp"
+Issues = "https://github.com/Inova117/klipforge-mcp/issues"
+
+[project.scripts]
+klipforge-mcp = "klipforge_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/klipforge_mcp"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

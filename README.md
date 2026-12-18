@@ -3,11 +3,46 @@
 [![Website](https://img.shields.io/badge/Website-klipforge.dev-111827?style=flat-square)](https://klipforge.dev)
 [![Platforms](https://img.shields.io/badge/OS-macOS%20%7C%20Linux%20%7C%20Windows-2563eb?style=flat-square)](https://klipforge.dev/mcp)
 [![MCP Tools](https://img.shields.io/badge/MCP%20Tools-32%20Local-10b981?style=flat-square)](https://klipforge.dev/mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6366f1?style=flat-square)](./LICENSE)
 [![Trial](https://img.shields.io/badge/Free%20Trial-3%20Full%201080p%20Renders-f59e0b?style=flat-square)](https://klipforge.dev/#pricing)
 
 **Turn Claude Code, Cursor, OpenAI Codex, Gemini CLI, Windsurf, OpenCode, Claude Desktop & Antigravity into a 100% local short-form video studio and TikTok Photo-Mode slideshow factory — zero cloud uploads, zero cloud rendering credits, zero monthly SaaS rent.**
 
 ![KlipForge 2.0 Preview](assets/og-klipforge-2.jpg)
+
+---
+
+## What Is In This Repository
+
+This repository contains the **MIT-licensed Python MCP server (`klipforge-mcp`)**, container build definition, and installer tooling for KlipForge 2.0:
+
+- **[`src/klipforge_mcp/server.py`](./src/klipforge_mcp/server.py)** — Standard `FastMCP` (`stdio`) MCP server declaring all **32 KlipForge MCP tools** with typed schemas and docstrings.
+- **[`src/klipforge_mcp/bridge.py`](./src/klipforge_mcp/bridge.py)** — Native local diagnostics (`doctor`), `ffprobe` media inspection (`probe_video`), style/plan references, basic slideshow safe-zone QA, and a transparent async MCP stdio bridge to the locally installed `klipforge` rendering runtime for full 1080p video/slideshow rendering.
+- **[`pyproject.toml`](./pyproject.toml)** & **[`Dockerfile`](./Dockerfile)** — Reproducible Python (`uv` / `pip`) package and non-root Docker image (with `ffmpeg`/`ffprobe` preinstalled).
+- **[`tests/test_server.py`](./tests/test_server.py)** — Automated end-to-end `stdio` MCP handshake and tool tests.
+- **[`.mcp.json`](./.mcp.json)** & **[`commands/klipforge.md`](./commands/klipforge.md)** — Cursor Open Plugins auto-detection manifests.
+- **[`install/`](./install/)** — Auditable macOS/Linux (`install.sh`) and Windows (`install.ps1`) local engine installers.
+
+---
+
+## Run the MCP Server Directly From This Repo
+
+### Option 1 — Run with `uv` (Python 3.10+)
+```bash
+git clone https://github.com/Inova117/klipforge-mcp.git
+cd klipforge-mcp
+uv sync --extra dev
+uv run pytest
+uv run klipforge-mcp
+```
+
+### Option 2 — Run with Docker (`stdio`)
+```bash
+docker build -t klipforge-mcp .
+docker run --rm -i klipforge-mcp
+```
+
+Standalone mode immediately supports `initialize`, `tools/list` (all 32 tools), `doctor`, `probe_video` (via `ffprobe`), `list_styles`, `plan_reference`, `slideshow_blueprints`, and basic `check_slideshow` QA. To enable full local 1080p video rendering, Whisper transcription, MediaPipe behind-speaker segmentation, and TikTok/IG slideshow rendering, install the local KlipForge engine below — `klipforge-mcp` automatically detects and bridges to it over `stdio`.
 
 ---
 
@@ -28,7 +63,7 @@ Asking an AI coding agent to write raw `ffmpeg` filtergraphs burns 30k–40k tok
 
 ---
 
-## 1-Line Install (No `sudo`, No Login, No Credit Card)
+## Full Local Engine Install (No `sudo`, No Login, No Credit Card)
 
 ### Option A — Paste into Claude Code, Cursor, Codex, or Windsurf
 ```text
@@ -54,14 +89,25 @@ klipforge doctor
 
 ### MCP Client Configuration (`claude_desktop_config.json` / `.cursor/mcp.json`)
 
-`klipforge setup` auto-registers this for all 8 supported agents, or you can add it manually:
-
+Using the locally installed KlipForge engine:
 ```json
 {
   "mcpServers": {
     "klipforge": {
       "command": "klipforge",
       "args": ["mcp"]
+    }
+  }
+}
+```
+
+Or using this repository's Python MCP server package (`klipforge-mcp`):
+```json
+{
+  "mcpServers": {
+    "klipforge": {
+      "command": "klipforge-mcp",
+      "args": []
     }
   }
 }
