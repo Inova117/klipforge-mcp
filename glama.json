@@ -1,0 +1,14 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "name": "klipforge",
+  "version": "2.0.0",
+  "homepage": "https://klipforge.dev",
+  "documentation": "https://klipforge.dev/mcp",
+  "description": "Local AI video-editing & viral TikTok slideshow MCP server + CLI for Claude Code, Cursor, Codex & Gemini CLI. 32 local tools + 16 /klipforge-* skills: native TikTok Photo-Mode slideshows & IG Carousels (with 42-phrase Anti-AI-Slop guardrail), automatic pause/retake cuts, giant words behind speaker's head via local MediaPipe, kinetic captions, frosted cards, batch AI-UGC matrix, 60-min podcast clipper, -14 LUFS broadcast audio & FCPXML export on macOS, Linux & Windows.",
+  "maintainers": [
+    {
+      "name": "KlipForge",
+      "email": "hello@klipforge.dev"
+    }
+  ]
+}

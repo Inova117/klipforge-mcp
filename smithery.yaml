@@ -1,0 +1,16 @@
+# Smithery MCP Registry configuration for KlipForge 2.0 (https://smithery.ai)
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      KLIPFORGE_OUTPUT:
+        type: string
+        description: Optional default output folder for rendered MP4 videos
+    required: []
+  commandFunction: |-
+    (config) => ({
+      command: 'klipforge',
+      args: ['mcp'],
+      env: config.KLIPFORGE_OUTPUT ? { KLIPFORGE_OUTPUT: config.KLIPFORGE_OUTPUT } : {}
+    })
